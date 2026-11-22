@@ -455,11 +455,16 @@ function searchTrade(inp){
   const terms=raw.split(/\s+/).filter(Boolean);
   const res=aval.filter(r=>{const hay=(r.m+' '+r.c).toLowerCase();return terms.every(t=>hay.includes(t));}).slice(0,50);
   if(!res.length){drop.innerHTML='<div class="none">Sem base — digita o valor na mão.</div>';drop.classList.add('show');return;}
-  drop.innerHTML=res.map(r=>`<div class="opt" onclick="selTrade(this,'${(r.m+' '+r.c+'GB').replace(/'/g,'')}',${r.v})"><span><b>${r.m}</b> ${r.c}GB</span><span class="pr">${brl(r.v)}</span></div>`).join('');
+  drop.innerHTML=res.map(r=>{const ev=tradeEval(r.m,r.c);return `<div class="opt" onclick="selTrade(this,'${(r.m+' '+r.c+'GB').replace(/'/g,'')}',${ev})"><span><b>${r.m}</b> ${r.c}GB</span><span class="pr">${ev>0?brl(ev):'—'}</span></div>`;}).join('');
   drop.classList.add('show');
 }
 function selTrade(el,label,val){const row=el.closest('.trow');row.querySelector('.trm').value=label;row.querySelector('.trv').value=val>0?val:'';el.closest('.trdrop').classList.remove('show');recalc();}
-function avalLookup(text){const q=(text||'').toLowerCase().replace(/iphone/g,'').replace(/gb/g,'').trim();const terms=q.split(/\s+/).filter(Boolean);if(!terms.length)return 0;const hit=aval.find(r=>{const hay=(r.m+' '+r.c).toLowerCase();return terms.every(t=>hay.includes(t));});return hit?hit.v:0;}
+const AVAL_DESC=400; /* avaliação padrão = custo do seminovo - este valor */
+function tradeEval(m,c){const k=(x,y)=>String(x).trim().toLowerCase()===String(m).trim().toLowerCase()&&String(y).toLowerCase()===String(c).toLowerCase();
+  const a=aval.find(r=>k(r.m,r.c));if(a&&a.v>0)return a.v;
+  const s=sell.find(r=>k(r.m,r.c));if(s&&s.vc>0)return Math.max(0,s.vc-AVAL_DESC);
+  return 0;}
+function avalLookup(text){const q=(text||'').toLowerCase().replace(/iphone/g,'').replace(/gb/g,'').trim();const terms=q.split(/\s+/).filter(Boolean);if(!terms.length)return 0;const hit=aval.find(r=>{const hay=(r.m+' '+r.c).toLowerCase();return terms.every(t=>hay.includes(t));});return hit?tradeEval(hit.m,hit.c):0;}
 function addTrade(){document.getElementById('tradeRows').insertAdjacentHTML('beforeend',tradeRowHTML());}
 function recalc(){
   const tv=tradeTotal();
@@ -827,7 +832,7 @@ const SEL={buy:{line:null,variant:null},trade:{line:null,variant:null}};
 function parseModel(m){const s=m.replace(/iPhone\s*/i,'').trim();const lm=s.match(/^(SE\s*\d{4}|SE|XS|XR|X|\d{1,2}e?)/i);const line=lm?lm[1]:'';const variant=s.slice(line.length).trim();return {line,variant};}
 function modelsFor(section){const data=section==='buy'?sell:aval;return data.map(r=>{const p=parseModel(r.m);return {line:p.line,variant:p.variant,c:r.c,m:r.m,v:r.v,vl:r.vl||0};});}
 function fillPicked(section,label,price){const sel=section==='buy'?'#buyRows .bm':'#tradeRows .trm';const inputs=[...document.querySelectorAll(sel)];let target=null;if(section==='buy'&&activeBuy&&document.body.contains(activeBuy)){target=activeBuy.querySelector('.bm');}if(!target)target=inputs.find(i=>!i.value.trim())||inputs[inputs.length-1];if(!target)return;target.value=label;const row=target.closest(section==='buy'?'.brow':'.trow');const vi=row.querySelector(section==='buy'?'.bv':'.trv');if(vi)vi.value=price>0?price:'';recalc();}
-function pickChip(section,level,val){const st=SEL[section];if(level==='line'){st.line=val;st.variant=null;}else if(level==='variant'){st.variant=val;}else if(level==='mem'){const d=modelsFor(section).find(x=>x.line===st.line&&x.variant===st.variant&&x.c===val);if(d){const novo=section==='buy'&&cond==='novo'&&d.vl;fillPicked(section,`${d.m} ${d.c}GB`+(novo?' (Lacrado)':''),novo?d.vl:d.v);}st.line=null;st.variant=null;}renderPicker(section);}
+function pickChip(section,level,val){const st=SEL[section];if(level==='line'){st.line=val;st.variant=null;}else if(level==='variant'){st.variant=val;}else if(level==='mem'){const d=modelsFor(section).find(x=>x.line===st.line&&x.variant===st.variant&&x.c===val);if(d){if(section==='buy'){const novo=cond==='novo'&&d.vl;fillPicked('buy',`${d.m} ${d.c}GB`+(novo?' (Lacrado)':''),novo?d.vl:d.v);}else{fillPicked('trade',`${d.m} ${d.c}GB`,tradeEval(d.m,d.c));}}st.line=null;st.variant=null;}renderPicker(section);}
 function renderPicker(section){
   const box=document.getElementById(section==='buy'?'buyChips':'tradeChips');if(!box)return;
   const data=modelsFor(section);const st=SEL[section];
