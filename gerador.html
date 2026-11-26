@@ -394,11 +394,14 @@ function renderLineBudget(){const box=document.getElementById('lineBudget');if(!
 function orcarLinha(line){
   const order={'':0,'e':0.5,'Plus':1,'Air':1.5,'Pro':2,'Pro Max':3};
   const mr={'64':0,'128':1,'256':2,'512':3,'1024':4,'1TB':4};
+  /* se o cliente dá um modelo desta mesma linha na troca, não lança o mesmo */
+  const strip=l=>l.replace(/\s*\(Lacrado\)\s*$/i,'').replace(/\s*(\d+\s*GB|1\s*TB)\s*$/i,'').trim();
+  const trExcl=tradeModels().map(l=>parseModel(strip(l))).filter(t=>t.line===line).map(t=>t.variant);
   const items=sell.filter(r=>parseModel(r.m).line===line)
     .map(r=>{const p=parseModel(r.m);const novo=cond==='novo'&&r.vl;return {variant:p.variant,c:r.c,v:novo?r.vl:r.v};})
-    .filter(r=>r.v>0)
+    .filter(r=>r.v>0&&!trExcl.includes(r.variant))
     .sort((a,b)=>(order[a.variant]??9)-(order[b.variant]??9)||(mr[a.c]??9)-(mr[b.c]??9));
-  if(!items.length){alert('Linha '+line+': nenhum modelo com preço preenchido. Preenche na aba Preços primeiro'+(cond==='novo'?' (coluna Lacrado).':'.'));return;}
+  if(!items.length){alert('Linha '+line+': nada pra lançar (ou sem preço preenchido, ou o único modelo é o que está na troca). Confere a aba Preços.');return;}
   const rate=n=>(PARC.find(x=>x[0]===n)||[n,0])[1];
   const par=(v,n)=>v*(1+rate(n)/100)/n;
   const condTag=cond==='novo'?'🆕 Novos, lacrados — 2 anos de garantia':'♻️ Seminovos premium — 1 ano de garantia';
