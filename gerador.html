@@ -408,7 +408,7 @@ function orcarLinha(line){
   t+=`\n`;
   items.forEach(it=>{const cap=it.c==='1TB'?'1TB':it.c+'GB';const name=`iPhone ${line}${it.variant?' '+it.variant:''} ${cap}`.replace(/\s+/g,' ').trim();
     if(hasTr){const net=Math.max(0,it.v-tv);
-      t+=`📱 *${name}*\n💰 ~${brl(it.v)}~ → com a troca: *${brl(net)}*\n   _12x ${brl(par(net,12))} · 18x ${brl(par(net,18))}_\n\n`;}
+      t+=`📱 *${name}*\n💰 Você paga só *${brl(net)}*\n   _12x ${brl(par(net,12))} · 18x ${brl(par(net,18))}_\n\n`;}
     else{t+=`📱 *${name}*\n💰 À vista *${brl(it.v)}*  ·  12x *${brl(par(it.v,12))}*  ·  18x *${brl(par(it.v,18))}*\n\n`;}});
   const pay=document.getElementById('payText').value.trim();
   t+=`✅ ${cond==='novo'?'Nota fiscal · lacrado de fábrica · 2 anos de garantia':'Revisados · 1 ano de garantia · acompanha fonte G-Shield (5 anos)'}\n`;
