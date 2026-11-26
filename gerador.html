@@ -478,7 +478,7 @@ function recalc(){
     const diffs=rows.map(r=>Math.max(0,r.v-(tv>0?tv:0))),dmn=Math.min(...diffs),dmx=Math.max(...diffs);
     if(newLbl)newLbl.textContent=`⚖️ Comparando ${rows.length} modelos`;
     sumNew.textContent=`${brl(mn)} – ${brl(mx)}`;
-    if(tv>0){rowT.style.display='flex';document.getElementById('sumTrade').textContent=brl(tv);lbl.textContent='Diferença (cada modelo)';}
+    if(tv>0){rowT.style.display='flex';document.getElementById('sumTrade').textContent='aplicada';lbl.textContent='Diferença (cada modelo)';}
     else{rowT.style.display='none';lbl.textContent='Valor (cada modelo)';}
     document.getElementById('sumDiff').textContent=`${brl(dmn)} – ${brl(dmx)}`;
     autoGen();return;
@@ -486,7 +486,7 @@ function recalc(){
   const np=buyTotal();const diff=np-tv;
   if(newLbl)newLbl.textContent='Preço de venda';
   sumNew.textContent=brl(np);
-  if(tv>0){rowT.style.display='flex';document.getElementById('sumTrade').textContent=brl(tv);lbl.textContent=diff>=0?'Diferença a pagar':'↩️ Devolvemos no Pix';}
+  if(tv>0){rowT.style.display='flex';document.getElementById('sumTrade').textContent='aplicada';lbl.textContent=diff>=0?'Diferença a pagar':'↩️ Devolvemos no Pix';}
   else{rowT.style.display='none';lbl.textContent='Total a pagar';}
   document.getElementById('sumDiff').textContent=brl(Math.abs(diff));
   autoGen();
