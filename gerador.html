@@ -193,7 +193,7 @@
         <button type="button" id="condSemi" onclick="setCond('semi')" style="flex:1;padding:11px;border-radius:11px;border:1px solid var(--line);background:#e8b84a;color:#1a1405;font-weight:700;cursor:pointer">♻️ Seminovo</button>
         <button type="button" id="condNovo" onclick="setCond('novo')" style="flex:1;padding:11px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--mut);font-weight:700;cursor:pointer">🆕 Novo (lacrado)</button>
       </div>
-      <div class="small" style="margin-bottom:6px">🚀 Lançar a linha inteira — tabela de todos os modelos com preço + parcelamento (pra auditar/postar):</div>
+      <div class="small" style="margin-bottom:6px">🚀 Lançar a linha inteira — todos os modelos com preço + parcelamento. Se preencher um aparelho na troca, abate em cada modelo:</div>
       <div class="chiprow" id="lineBudget"></div>
       <div class="chiprow" id="buyChips"></div>
       <div id="buyRows"></div>
@@ -402,9 +402,14 @@ function orcarLinha(line){
   const rate=n=>(PARC.find(x=>x[0]===n)||[n,0])[1];
   const par=(v,n)=>v*(1+rate(n)/100)/n;
   const condTag=cond==='novo'?'🆕 Novos, lacrados — 2 anos de garantia':'♻️ Seminovos premium — 1 ano de garantia';
-  let t=`*GOLD iPHONES* 🏆\n*Tabela — iPhone ${line}*\n${condTag}\n\n`;
+  const tv=tradeTotal();const trMs=tradeModels();const hasTr=tv>0&&trMs.length;
+  let t=`*GOLD iPHONES* 🏆\n*Tabela — iPhone ${line}*\n${condTag}\n`;
+  if(hasTr)t+=`🔄 Com seu *${trMs[0]}* na troca (abate ${brl(tv)} em cada):\n`;
+  t+=`\n`;
   items.forEach(it=>{const cap=it.c==='1TB'?'1TB':it.c+'GB';const name=`iPhone ${line}${it.variant?' '+it.variant:''} ${cap}`.replace(/\s+/g,' ').trim();
-    t+=`📱 *${name}*\n💰 À vista *${brl(it.v)}*  ·  12x *${brl(par(it.v,12))}*  ·  18x *${brl(par(it.v,18))}*\n\n`;});
+    if(hasTr){const net=Math.max(0,it.v-tv);
+      t+=`📱 *${name}*\n💰 ~${brl(it.v)}~ → com a troca: *${brl(net)}*\n   _12x ${brl(par(net,12))} · 18x ${brl(par(net,18))}_\n\n`;}
+    else{t+=`📱 *${name}*\n💰 À vista *${brl(it.v)}*  ·  12x *${brl(par(it.v,12))}*  ·  18x *${brl(par(it.v,18))}*\n\n`;}});
   const pay=document.getElementById('payText').value.trim();
   t+=`✅ ${cond==='novo'?'Nota fiscal · lacrado de fábrica · 2 anos de garantia':'Revisados · 1 ano de garantia · acompanha fonte G-Shield (5 anos)'}\n`;
   t+=`💳 ${pay||'Pix · cartão em até 18x · dinheiro'}\n\nQual te atende melhor? 😉`;
