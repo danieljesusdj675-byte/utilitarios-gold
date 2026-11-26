@@ -392,6 +392,7 @@ function buyModels(){return [...document.querySelectorAll('#buyRows .bm')].map(i
 function buyRowsData(){return [...document.querySelectorAll('#buyRows .brow')].map(r=>({m:r.querySelector('.bm').value.trim(),v:parseNum(r.querySelector('.bv').value)})).filter(r=>r.m);}
 function renderLineBudget(){const box=document.getElementById('lineBudget');if(!box)return;const lines=[...new Set(sell.map(r=>parseModel(r.m).line))].filter(Boolean).sort((a,b)=>parseInt(a)-parseInt(b)||a.length-b.length);box.innerHTML=lines.map(l=>`<button class="chip" onclick="orcarLinha('${l}')">Linha ${l}</button>`).join('');}
 function orcarLinha(line){
+  window._lastLine=line;window._outMode='line';
   const order={'':0,'e':0.5,'Plus':1,'Air':1.5,'Pro':2,'Pro Max':3};
   const mr={'64':0,'128':1,'256':2,'512':3,'1024':4,'1TB':4};
   /* se o cliente dá um modelo desta mesma linha na troca, não lança o mesmo */
@@ -493,7 +494,8 @@ function recalc(){
 }
 function autoGen(){clearTimeout(window._ag);window._ag=setTimeout(()=>{
   const has=[...document.querySelectorAll('#buyRows .bm')].some(i=>i.value.trim());
-  if(has){window._autogen=true;try{generate();}catch(e){}window._autogen=false;}
+  if(has){window._autogen=true;try{generate();}catch(e){}window._autogen=false;return;}
+  if(window._outMode==='line'&&window._lastLine){window._autogen=true;try{orcarLinha(window._lastLine);}catch(e){}window._autogen=false;}
 },380);}
 
 /* ======== PARCELAMENTO (10 simulações) ======== */
@@ -673,6 +675,7 @@ function setCmp(v){cmpOn=v;const p=document.getElementById('segPedido'),c=docume
   p.style.background=v?'transparent':'#e8b84a';p.style.color=v?'var(--mut)':'#1a1405';
   c.style.background=v?'#e8b84a':'transparent';c.style.color=v?'#1a1405':'var(--mut)';recalc();}
 function generate(){
+  window._outMode='quote';
   if(cmpOn){
     const rows=buyRowsData().slice(0,3);
     if(rows.length>=2){
@@ -765,7 +768,7 @@ function extractName(orig){
 }
 function clearAudio(){limparTudo();}
 function limparTudo(){
-  finalText='';
+  finalText='';window._outMode=null;window._lastLine=null;
   const tr=document.getElementById('transcript');tr.textContent='A transcrição aparece aqui…';tr.classList.add('empty');
   document.getElementById('michint').textContent='Toque e fale de novo.';
   const cn=document.getElementById('custName');if(cn)cn.value='';
