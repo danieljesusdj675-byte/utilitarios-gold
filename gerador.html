@@ -272,6 +272,15 @@
       <button class="btn btn-ghost" style="margin-top:10px" onclick="addRow()">+ Adicionar modelo</button>
       <button class="btn btn-gold" style="margin-top:10px" onclick="saveSell()">💾 Salvar tabela</button>
       <div class="small" id="savedSell" style="text-align:center;margin-top:8px"></div>
+      <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+        <div class="small" style="margin-bottom:8px">📥 <b>Importar da Cotação</b> — na Cotação toque <b>Exportar Lista</b>, copie, cole aqui e escolha a coluna:</div>
+        <textarea id="impCot" rows="4" placeholder="Cola aqui a lista exportada (ex: iPhone 16 Pro 256GB — R$ 4.980)" style="width:100%;margin-bottom:8px;font-size:13px"></textarea>
+        <div class="row" style="gap:8px">
+          <button class="btn btn-ghost" onclick="importCotacao('v')">➡️ Preencher Venda</button>
+          <button class="btn btn-ghost" onclick="importCotacao('vl')">➡️ Preencher Lacrado</button>
+        </div>
+        <div class="small" id="impCotMsg" style="text-align:center;margin-top:8px"></div>
+      </div>
     </div>
   </div>
 
@@ -365,6 +374,28 @@ function saveSell(){
   const el=document.getElementById('savedSell');el.textContent='⏳ Enviando pra todos os vendedores...';
   supaSet('sell',rows).then(ok=>{el.textContent=ok?'✅ Salvo e enviado pra toda a equipe':'✅ Salvo neste aparelho (nuvem indisponível)';setTimeout(()=>el.textContent='',3500);});
   buildList();renderPicker('buy');
+}
+function importCotacao(col){
+  const txt=(document.getElementById('impCot').value||'');
+  const el=document.getElementById('impCotMsg');
+  if(!txt.trim()){el.textContent='⚠️ Cola a lista da Cotação primeiro.';return;}
+  const norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+  const idx={};sell.forEach((r,i)=>{idx[norm(r.m)+'|'+norm(String(r.c))]=i;});
+  const re=/iPhone\s+(.+?)\s+(\d+\s*GB|1\s*TB)\s*[—\-–]\s*R\$\s*([\d.]+)/gi;
+  let match,updated=0,created=0;
+  while((match=re.exec(txt))){
+    const rest=match[1].replace(/\s+/g,' ').trim();
+    const memRaw=match[2].toUpperCase().replace(/\s+/g,'');
+    const cap=memRaw==='1TB'?'1TB':memRaw.replace('GB','');
+    const price=parseInt(match[3].replace(/\./g,''),10);
+    if(!price)continue;
+    const mName='iPhone '+rest;
+    const key=norm(mName)+'|'+norm(cap);
+    if(idx[key]!=null){sell[idx[key]][col]=price;updated++;}
+    else{const nr={m:mName,c:cap,v:0,vc:0,vl:0};nr[col]=price;sell.push(nr);idx[key]=sell.length-1;created++;}
+  }
+  renderSell();
+  el.innerHTML=(updated+created)?`✅ ${updated} atualizados, ${created} novos na coluna <b>${col==='v'?'Venda':'Lacrado'}</b>. Confere e toca <b>💾 Salvar tabela</b>.`:'⚠️ Não achei linhas no formato "iPhone ... 256GB — R$ ...". Confere o que colou.';
 }
 function renderSell(){
   const b=document.getElementById('sellBody');b.innerHTML='';
