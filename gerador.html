@@ -441,7 +441,8 @@ function orcarLinha(line){
   const condTag=cond==='novo'?'🆕 Novos, lacrados — 2 anos de garantia':'♻️ Seminovos premium — 1 ano de garantia';
   const tv=tradeTotal();const trMs=tradeModels();const hasTr=tv>0&&trMs.length;
   let t=`*GOLD iPHONES* 🏆\n*Tabela — iPhone ${line}*\n${condTag}\n`;
-  if(hasTr)t+=`🔄 Com seu *${trMs[0]}* na troca:\n`;
+  if(hasTr)t+=`🔄 Dando seu *${trMs[0]}* na troca, aqui vai a *diferença* que você paga em cada modelo da linha 👇\n`;
+  else t+=`Confira a tabela completa da *linha ${line}* 👇\n`;
   t+=`\n`;
   items.forEach(it=>{const cap=it.c==='1TB'?'1TB':it.c+'GB';const name=`iPhone ${line}${it.variant?' '+it.variant:''} ${cap}`.replace(/\s+/g,' ').trim();
     if(hasTr){const net=Math.max(0,it.v-tv);
