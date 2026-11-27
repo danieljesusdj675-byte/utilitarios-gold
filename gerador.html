@@ -276,8 +276,9 @@
         <div class="small" style="margin-bottom:8px">📥 <b>Importar da Cotação</b> — na Cotação toque <b>Exportar Lista</b>, copie, cole aqui e escolha a coluna:</div>
         <textarea id="impCot" rows="4" placeholder="Cola aqui a lista exportada (ex: iPhone 16 Pro 256GB — R$ 4.980)" style="width:100%;margin-bottom:8px;font-size:13px"></textarea>
         <div class="row" style="gap:8px">
-          <button class="btn btn-ghost" onclick="importCotacao('v')">➡️ Preencher Venda</button>
-          <button class="btn btn-ghost" onclick="importCotacao('vl')">➡️ Preencher Lacrado</button>
+          <button class="btn btn-ghost" onclick="importCotacao('v')">➡️ Venda</button>
+          <button class="btn btn-ghost" onclick="importCotacao('vl')">➡️ Lacrado</button>
+          <button class="btn btn-ghost" onclick="importCotacao('vc')">➡️ Custo</button>
         </div>
         <div class="small" id="impCotMsg" style="text-align:center;margin-top:8px"></div>
       </div>
@@ -395,7 +396,8 @@ function importCotacao(col){
     else{const nr={m:mName,c:cap,v:0,vc:0,vl:0};nr[col]=price;sell.push(nr);idx[key]=sell.length-1;created++;}
   }
   renderSell();
-  el.innerHTML=(updated+created)?`✅ ${updated} atualizados, ${created} novos na coluna <b>${col==='v'?'Venda':'Lacrado'}</b>. Confere e toca <b>💾 Salvar tabela</b>.`:'⚠️ Não achei linhas no formato "iPhone ... 256GB — R$ ...". Confere o que colou.';
+  const colNome={v:'Venda',vl:'Lacrado',vc:'Custo'}[col]||col;
+  el.innerHTML=(updated+created)?`✅ ${updated} atualizados, ${created} novos na coluna <b>${colNome}</b>. Confere e toca <b>💾 Salvar tabela</b>.`:'⚠️ Não achei linhas no formato "iPhone ... 256GB — R$ ...". Confere o que colou.';
 }
 function renderSell(){
   const b=document.getElementById('sellBody');b.innerHTML='';
