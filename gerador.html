@@ -198,6 +198,8 @@
       <div class="chiprow" id="buyChips"></div>
       <div id="buyRows"></div>
       <button class="btn btn-ghost" onclick="addBuy()">+ Adicionar outro aparelho</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="verSelecionados()">📋 Ver selecionados (preço de cada)</button>
+      <div id="selList" style="display:none;margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px"></div>
       <div class="small">Pesquisa o modelo e toca pra puxar o preço. O preço é editável.</div>
     </div>
 
@@ -423,6 +425,17 @@ function buyRowHTML(){return `<div class="row brow" style="margin-bottom:8px;ali
 function addBuy(){document.getElementById('buyRows').insertAdjacentHTML('beforeend',buyRowHTML());const rows=document.querySelectorAll('#buyRows .brow');activeBuy=rows[rows.length-1];SEL.buy={line:null,variant:null};renderPicker('buy');const chips=document.getElementById('buyChips');if(chips)chips.scrollIntoView({behavior:'smooth',block:'center'});}
 function buyModels(){return [...document.querySelectorAll('#buyRows .bm')].map(i=>i.value.trim()).filter(Boolean);}
 function buyRowsData(){return [...document.querySelectorAll('#buyRows .brow')].map(r=>({m:r.querySelector('.bm').value.trim(),v:parseNum(r.querySelector('.bv').value)})).filter(r=>r.m);}
+function verSelecionados(){
+  const box=document.getElementById('selList');
+  if(box.style.display==='block'){box.style.display='none';return;}
+  const rows=buyRowsData();
+  if(!rows.length){box.innerHTML='<span class="muted">Nenhum aparelho selecionado ainda. Escolhe os modelos acima.</span>';}
+  else{let total=0;let html='<div style="font-weight:800;color:var(--gold);margin-bottom:6px">📋 Aparelhos selecionados</div>';
+    html+=rows.map((r,i)=>{total+=r.v;return `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;${i?'border-top:1px solid var(--line)':''}"><span>📱 ${r.m}</span><b style="white-space:nowrap">${brl(r.v)}</b></div>`;}).join('');
+    html+=`<div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:2px solid var(--gold)"><span><b>Total (${rows.length} ${rows.length>1?'aparelhos':'aparelho'})</b></span><b style="color:var(--gold2)">${brl(total)}</b></div>`;
+    box.innerHTML=html;}
+  box.style.display='block';
+}
 function renderLineBudget(){const box=document.getElementById('lineBudget');if(!box)return;const lines=[...new Set(sell.map(r=>parseModel(r.m).line))].filter(Boolean).sort((a,b)=>parseInt(a)-parseInt(b)||a.length-b.length);box.innerHTML=lines.map(l=>`<button class="chip" onclick="orcarLinha('${l}')">Linha ${l}</button>`).join('');}
 function orcarLinha(line){
   window._lastLine=line;window._outMode='line';
