@@ -451,7 +451,7 @@ function orcarLinha(line){
   if(!items.length){alert('Linha '+line+': nada pra lançar (ou sem preço preenchido, ou o único modelo é o que está na troca). Confere a aba Preços.');return;}
   const rate=n=>(PARC.find(x=>x[0]===n)||[n,0])[1];
   const par=(v,n)=>v*(1+rate(n)/100)/n;
-  const condTag=cond==='novo'?'🆕 Novos, lacrados — 2 anos de garantia':'♻️ Seminovos premium — 1 ano de garantia';
+  const condTag=cond==='novo'?'🆕 Novos, lacrados — 12 meses de garantia':'♻️ Seminovos premium — 6 meses de garantia';
   const tv=tradeTotal();const trMs=tradeModels();const hasTr=tv>0&&trMs.length;
   let t=`*GOLD iPHONES* 🏆\n*Tabela — iPhone ${line}*\n${condTag}\n`;
   if(hasTr)t+=`🔄 Dando seu *${trMs[0]}* na troca, aqui vai a *diferença* que você paga em cada modelo da linha 👇\n`;
@@ -462,7 +462,7 @@ function orcarLinha(line){
       t+=`📱 *${name}*\n💰 Você paga só *${brl(net)}*\n   _12x ${brl(par(net,12))} · 18x ${brl(par(net,18))}_\n\n`;}
     else t+=`📱 *${name}*\n💰 À vista *${brl(it.v)}*  ·  12x *${brl(par(it.v,12))}*  ·  18x *${brl(par(it.v,18))}*\n\n`;});
   const pay=document.getElementById('payText').value.trim();
-  t+=`✅ ${cond==='novo'?'Nota fiscal · lacrado de fábrica · 2 anos de garantia':'Revisados · 1 ano de garantia · acompanha fonte G-Shield (5 anos)'}\n`;
+  t+=`✅ ${cond==='novo'?'Nota fiscal · lacrado de fábrica · 12 meses de garantia':'Revisados · 6 meses de garantia · acompanha fonte G-Shield (5 anos)'}\n`;
   t+=`💳 ${pay||'Pix · cartão em até 18x · dinheiro'}\n\nQual te atende melhor? 😉`;
   clearArt();cmpOn=false;
   document.getElementById('outText').textContent=t;
@@ -692,11 +692,11 @@ function acpChecked(){const e=document.getElementById('incAcp');return !e||e.che
 function custNameVal(){const e=document.getElementById('custName');return e?e.value.trim():'';}
 function drawSub(x,W,y,txt,fs){fs=fs||34;x.font=`600 ${fs}px -apple-system,Segoe UI,Arial`;while(x.measureText(txt).width>W-110&&fs>22){fs-=2;x.font=`600 ${fs}px -apple-system,Segoe UI,Arial`;}x.fillStyle='#aab6cc';x.textAlign='center';x.fillText(txt,W/2,y);}
 function sealPill(x,px,py,txt){x.font='700 22px -apple-system,Segoe UI,Arial';const w=x.measureText(txt).width+36,h=44;x.fillStyle='rgba(245,197,24,0.13)';roundRect(x,px,py,w,h,h/2);x.fill();x.strokeStyle='rgba(245,197,24,0.5)';x.lineWidth=2;roundRect(x,px,py,w,h,h/2);x.stroke();x.fillStyle='#f5c518';x.textAlign='left';x.textBaseline='middle';x.fillText(txt,px+18,py+h/2);x.textBaseline='alphabetic';return w;}
-function drawSeals(x,W){if(!acpChecked())return;const left=condName();const right=cond==='novo'?'2 ANOS DE GARANTIA':'GARANTIA DE NOVO';sealPill(x,30,24,left);x.font='700 22px -apple-system,Segoe UI,Arial';const w=x.measureText(right).width+36;sealPill(x,W-30-w,24,right);}
+function drawSeals(x,W){if(!acpChecked())return;const left=condName();const right=cond==='novo'?'12 MESES DE GARANTIA':'GARANTIA DE NOVO';sealPill(x,30,24,left);x.font='700 22px -apple-system,Segoe UI,Arial';const w=x.measureText(right).width+36;sealPill(x,W-30-w,24,right);}
 function condBalloon(x,cx,cy){const name=condName();x.font='700 24px -apple-system,Segoe UI,Arial';const w=x.measureText(name).width+40,h=44,px=cx-w/2,py=cy-h/2;x.fillStyle='rgba(245,197,24,0.15)';roundRect(x,px,py,w,h,h/2);x.fill();x.strokeStyle='rgba(245,197,24,0.55)';x.lineWidth=2;roundRect(x,px,py,w,h,h/2);x.stroke();x.fillStyle='#f5c518';x.textAlign='center';x.textBaseline='middle';x.fillText(name,cx,cy);x.textBaseline='alphabetic';x.textAlign='center';x.fillStyle='#aab6cc';x.font='600 25px -apple-system,Segoe UI,Arial';x.fillText(condWarr(),cx,cy+h/2+30);}
 function drawAcompanhaStrip(x,W,y){if(!acpChecked())return 0;x.textAlign='center';x.fillStyle='#8fa0bd';x.font='600 26px -apple-system,Segoe UI,Arial';
   const l1=cond==='novo'?'Aparelho lacrado  ·  Nota fiscal  ·  Cabo + fonte originais':'Fonte G-Shield 5 anos  ·  Cabo original  ·  Película + capinha';
-  const l2=cond==='novo'?'2 anos de garantia — aparelho lacrado, zero de fábrica':'1 ano de garantia — garantia de novo, preço de seminovo';
+  const l2=cond==='novo'?'12 meses de garantia — aparelho lacrado, zero de fábrica':'6 meses de garantia — garantia de novo, preço de seminovo';
   x.fillText(l1,W/2,y+30);x.fillStyle='#f5c518';x.font='700 27px -apple-system,Segoe UI,Arial';x.fillText(l2,W/2,y+74);return 100;}
 async function copyArt(ev){const b=ev&&ev.target;if(!artBlob){return;}try{await navigator.clipboard.write([new ClipboardItem({'image/png':artBlob})]);if(b){const o=b.textContent;b.textContent='✅ Copiada!';setTimeout(()=>b.textContent=o,1500);}}catch(e){downloadArt();}}
 function downloadArt(){if(!artBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(artBlob);a.download='gold-parcelamento.png';document.body.appendChild(a);a.click();a.remove();}
@@ -704,7 +704,7 @@ function downloadArt(){if(!artBlob)return;const a=document.createElement('a');a.
 /* ======== MENSAGEM ======== */
 let cond='semi'; /* 'semi' = seminovo | 'novo' = lacrado */
 function condName(){return cond==='novo'?'NOVO · LACRADO':'SEMINOVO PREMIUM';}
-function condWarr(){return cond==='novo'?'2 anos de garantia':'1 ano de garantia';}
+function condWarr(){return cond==='novo'?'12 meses de garantia':'6 meses de garantia';}
 function setCond(v){cond=v;
   const s=document.getElementById('condSemi'),n=document.getElementById('condNovo');
   if(s&&n){s.style.background=v==='semi'?'#e8b84a':'transparent';s.style.color=v==='semi'?'#1a1405':'var(--mut)';
@@ -735,13 +735,13 @@ function generate(){
       const items=rows.map(r=>({m:r.m,v:r.v,net:hasTr?Math.max(0,r.v-tv):r.v}));
       const cust=document.getElementById('custName').value.trim();const saud=cust?`Olá, *${cust}*! `:'';
       let t=`*GOLD iPHONES* 🏆\n\n${saud}Comparativo pra te ajudar a decidir 👇\n\n`;
-      t+=cond==='novo'?`🆕 _Novos, lacrados — nota fiscal e *2 anos de garantia*_\n\n`:`♻️ _Seminovos premium — *1 ano de garantia*_\n\n`;
+      t+=cond==='novo'?`🆕 _Novos, lacrados — nota fiscal e *12 meses de garantia*_\n\n`:`♻️ _Seminovos premium — *6 meses de garantia*_\n\n`;
       if(hasTr)t+=`🔄 Dando seu *${trMs[0]}* na troca:\n\n`;
       items.forEach(it=>{t+=`📱 *${it.m}* — ${hasTr?'fica':'à vista'} *${brl(it.net)}*${hasTr?' de diferença':''}\n`;});
       if(items.length===2)t+=`\n↔️ Diferença entre eles: *${brl(Math.abs((items[1].v||0)-(items[0].v||0)))}*\n`;
       t+=`\n💳 *As parcelas de cada um na arte abaixo* 👇\n`;
       const pay=document.getElementById('payText').value.trim();if(pay)t+=`\n💳 _${pay}_\n`;
-      if(document.getElementById('incAcp').checked)t+=cond==='novo'?`\n✅ Todos *novos, lacrados* — nota fiscal e *2 anos de garantia*. Cabo e fonte originais na caixa.\n`:`\n✅ Todos com *1 ano de garantia* — garantia de novo, preço de seminovo. Acompanha fonte *G-Shield (5 anos)*, cabo original e película + capinha.\n`;
+      if(document.getElementById('incAcp').checked)t+=cond==='novo'?`\n✅ Todos *novos, lacrados* — nota fiscal e *12 meses de garantia*. Cabo e fonte originais na caixa.\n`:`\n✅ Todos com *6 meses de garantia* — garantia de novo, preço de seminovo. Acompanha fonte *G-Shield (5 anos)*, cabo original e película + capinha.\n`;
       t+=`\nQual fica melhor pra você? 😉`;
       document.getElementById('outText').textContent=t;
       document.getElementById('out').classList.add('show');
@@ -764,7 +764,7 @@ function generate(){
   if(hasTrade)t+=`${saud}Mandou muito bem no seu *${trMs[0]}*! 🙌\n\nSegue o seu orçamento 👇\n\n`;
   else t+=`${saud}Segue o seu orçamento 👇\n\n`;
   if(models.length){models.forEach(m=>t+=`📱 *${m}*\n`);}else{t+=`📱 *—*\n`;}
-  t+=cond==='novo'?`🆕 _Novo, lacrado — nota fiscal e *2 anos de garantia*_\n`:`♻️ _Seminovo premium — *1 ano de garantia*_\n`;
+  t+=cond==='novo'?`🆕 _Novo, lacrado — nota fiscal e *12 meses de garantia*_\n`:`♻️ _Seminovo premium — *6 meses de garantia*_\n`;
   if(hasTrade){
     if(trMs.length===1)t+=`🔄 Dando seu *${trMs[0]}* na troca:\n`;
     else t+=`🔄 Dando na troca: *${trMs.join(' + ')}*\n`;
@@ -877,7 +877,7 @@ function switchTab(x){
 function setMode(m){document.getElementById('mo-audio').classList.toggle('on',m==='audio');document.getElementById('mo-manual').classList.toggle('on',m==='manual');document.getElementById('box-audio').style.display=m==='audio'?'':'none';}
 
 /* ======== ACOMPANHA ======== */
-const ACP_DEF='📦 *E olha o que acompanha:*\n\n🔌 Fonte original G-Shield — *5 anos de garantia*, homologada pela Anatel\n🔗 Cabo USB-C original Apple — *1 ano de garantia*\n🛡️ Película + capinha premium\n💎 Aparelho com *1 ano de garantia* — garantia de novo, preço de seminovo\n\n🏪 A *Gold iPhones* tem *2 lojas físicas* e está no mercado *desde 2020* — tu compra com segurança, garantia de verdade e suporte de quem é referência há anos. 🥇\n\nPosso separar o seu agora? 😉';
+const ACP_DEF='📦 *E olha o que acompanha:*\n\n🔌 Fonte original G-Shield — *5 anos de garantia*, homologada pela Anatel\n🔗 Cabo USB-C original Apple — *1 ano de garantia*\n🛡️ Película + capinha premium\n💎 Aparelho com *6 meses de garantia* — garantia de novo, preço de seminovo\n\n🏪 A *Gold iPhones* tem *2 lojas físicas* e está no mercado *desde 2020* — tu compra com segurança, garantia de verdade e suporte de quem é referência há anos. 🥇\n\nPosso separar o seu agora? 😉';
 const NAO_DEF='❌ *Não acompanha:*\n• Caixa original\n• Fone de ouvido';
 function saveAcp(){try{localStorage.setItem('gold_acp_v3',document.getElementById('acpText').value);}catch(e){}}
 function saveNao(){try{localStorage.setItem('gold_nao_v1',document.getElementById('naoText').value);}catch(e){}}
